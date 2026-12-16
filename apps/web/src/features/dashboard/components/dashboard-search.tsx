@@ -78,7 +78,16 @@ export function DashboardSearch({ onFavorite }: DashboardSearchProps) {
   }, [debouncedVmQuery, vmField, domain])
 
   const clusterResults = useSearch(allClusters, debouncedClusterQuery, {
-    keys: ['clusterName.fieldValue', 'datacenter.fieldValue', 'environment.fieldValue', 'provider.fieldValue'],
+    keys: [
+      'clusterName.fieldValue',
+      'datacenter.fieldValue',
+      'environment.fieldValue',
+      'provider.fieldValue',
+      {
+        name: 'gatewayIPs',
+        getFn: (cluster) => cluster.gatewayIPs?.fieldValue?.join(' ') ?? '',
+      },
+    ],
     threshold: 0.3,
   })
 
