@@ -27,7 +27,7 @@ import {
   getClusterNameView,
   getRorLoginViewItem,
 } from '@/features/cluster/utils/cluster'
-import { Gateway, GatewayStatusAddress } from '@/features/cluster/types/gateway-api'
+import { GatewayStatusAddress } from '@/features/cluster/types/gateway-api'
 
 const Dot = ({ status }: { status: HealthStatus }) => (
   <span aria-hidden='true' className='relative flex shrink-0 items-center justify-center size-5'>
