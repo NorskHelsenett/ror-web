@@ -43,6 +43,7 @@ export const ClusterListViewRow = z
     lastSeen: ViewElementString.nullish(),
     nodepools: ViewElementArray.nullish(),
     egressIP: ViewElementString.nullish(),
+    gatewayIPs: ViewElementArray.nullish(),
   })
   .loose()
 

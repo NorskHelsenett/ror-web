@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { Search, Loader2, Boxes, Monitor } from 'lucide-react'
 import { Input } from '@/components/shadcn/input'
 import { FavoriteStar } from '@/components/ui/favorite-star'
@@ -17,6 +17,18 @@ import { routes } from '@/config/routes'
 import { getClusterUidView } from '@/features/cluster/utils/cluster'
 
 type Domain = 'cluster' | 'vms'
+
+function isCompleteIpAddress(value: string): boolean {
+  const query = value.trim()
+  const octets = query.split('.')
+  if (octets.length === 4 && octets.every((octet) => /^\d{1,3}$/.test(octet) && Number(octet) <= 255)) {
+    return true
+  }
+
+  // Full IPv6 literals contain multiple colons. Use exact equality for them as
+  // well, rather than letting fuzzy search treat a partial address as a match.
+  return query.includes(':') && (query.match(/:/g)?.length ?? 0) >= 2 && /^[\da-f:.]+$/i.test(query)
+}
 
 interface DashboardSearchProps {
   onFavorite?: () => void
@@ -77,10 +89,16 @@ export function DashboardSearch({ onFavorite }: DashboardSearchProps) {
       .finally(() => setLoadingVms(false))
   }, [debouncedVmQuery, vmField, domain])
 
-  const clusterResults = useSearch(allClusters, debouncedClusterQuery, {
+  const fuzzyClusterResults = useSearch(allClusters, debouncedClusterQuery, {
     keys: ['clusterName.fieldValue', 'datacenter.fieldValue', 'environment.fieldValue', 'provider.fieldValue'],
     threshold: 0.3,
   })
+  const clusterResults = useMemo(() => {
+    if (!isCompleteIpAddress(clusterQuery)) return fuzzyClusterResults
+
+    const exactIp = clusterQuery.trim()
+    return allClusters.filter((cluster) => cluster.gatewayIPs?.fieldValue?.some((ip: string) => ip === exactIp))
+  }, [allClusters, clusterQuery, fuzzyClusterResults])
 
   const showClusterResults = domain === 'cluster' && debouncedClusterQuery.length > 0
   const showVmResults = domain === 'vms' && (debouncedVmQuery.length > 0 || loadingVms)
@@ -203,9 +221,13 @@ export function DashboardSearch({ onFavorite }: DashboardSearchProps) {
                           {name}
                         </button>
                         <p className='text-xs text-muted-foreground'>
-                          {[cluster.datacenter?.fieldValue, cluster.environment?.fieldValue]
+                          {[
+                            cluster.datacenter?.fieldValue,
+                            cluster.environment?.fieldValue,
+                            cluster.gatewayIPs?.fieldValue?.join(' - '),
+                          ]
                             .filter(Boolean)
-                            .join(' · ')}
+                            .join(' • ')}
                         </p>
                       </div>
                       <FavoriteStar
