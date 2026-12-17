@@ -47,7 +47,6 @@ export const CardItem = ({
     {!value && children && <div>{children}</div>}
     {value && (
       <div className='flex items-center'>
-        {copyable && value && <CopyButton className='-ml-1 -my-1' value={value} />}
         <div>{value}</div>
       </div>
     )}
