@@ -114,16 +114,16 @@ export const ClusterDetails = ({ accessGroups }: { accessGroups: ResourceAccessG
       <div className={cardStyling}>
         <CardHeader title='Information' />
         <div className='grid grid-cols-2 gap-2'>
-          <CardItem label='Cluster UID' value={clusterUid} className='col-span-2' copyable />
-          <CardItem label='Cluster ID' value={clusterId} className='col-span-2' copyable />
+          <CardItem label='Cluster UID' value={clusterUid} className='col-span-2' />
+          <CardItem label='Cluster ID' value={clusterId} className='col-span-2' />
           {/* TODO: ADD PROJECT <CardItem label='Project'>{project}</CardItem> */}
-          <CardItem label='Workspace' value={workspace} copyable />
-          <CardItem label='Datacenter' value={datacenter} copyable />
-          <CardItem label='Provider' value={provider} copyable />
-          <CardItem label='Service ID' value={serviceId} copyable />
-          <CardItem label='Egress IP' value={egressIP} copyable />
-          <CardItem label='Availability zone' value={az} copyable />
-          <CardItem label='Location' value={region + ' - ' + country} copyable />
+          <CardItem label='Workspace' value={workspace} />
+          <CardItem label='Datacenter' value={datacenter} />
+          <CardItem label='Provider' value={provider} />
+          <CardItem label='Service ID' value={serviceId} />
+          <CardItem label='Egress IP' value={egressIP} />
+          <CardItem label='Availability zone' value={az} />
+          <CardItem label='Location' value={region + ' - ' + country} />
           {/* TODO: ADD HA (THROUGH CONTROL PLANE OVER 1 <CardItem label='HA control plane'>{getHaClusterPlaneValue(cluster)}</CardItem> */}
         </div>
       </div>
@@ -136,12 +136,8 @@ export const ClusterDetails = ({ accessGroups }: { accessGroups: ResourceAccessG
       <div className={cardStyling}>
         <CardHeader title='Observed' />
         <div className='flex flex-col gap-2'>
-          <CardItem
-            label='Last observed'
-            value={lastSeen ? formatObservationDate(lastSeen.toString()) : 'Missing…'}
-            copyable
-          />
-          <CardItem label='Created' value={created ? formatObservationDate(created.toString()) : 'Missing…'} copyable />
+          <CardItem label='Last observed' value={lastSeen ? formatObservationDate(lastSeen.toString()) : 'Missing…'} />
+          <CardItem label='Created' value={created ? formatObservationDate(created.toString()) : 'Missing…'} />
         </div>
       </div>
     ),
@@ -210,9 +206,9 @@ export const ClusterDetails = ({ accessGroups }: { accessGroups: ResourceAccessG
       <div className={cardStyling}>
         <CardHeader title='Versions' />
         <div className='flex flex-col gap-3'>
-          <CardItem label='Tooling version' value={nhnToolingVersion} copyable />
-          <CardItem label='Agent version' value={rorAgentVersion} copyable />
-          <CardItem label='Kubernetes version' value={kubernetesVersion} copyable />
+          <CardItem label='Tooling version' value={nhnToolingVersion} />
+          <CardItem label='Agent version' value={rorAgentVersion} />
+          <CardItem label='Kubernetes version' value={kubernetesVersion} />
         </div>
       </div>
     ),
@@ -224,8 +220,8 @@ export const ClusterDetails = ({ accessGroups }: { accessGroups: ResourceAccessG
       <div className={cardStyling}>
         <CardHeader title='Prices' />
         <div className='flex flex-col gap-2'>
-          <CardItem label='Monthly price' value={`${monthlyPrices} kr`} copyable />
-          <CardItem label='Yearly price' value={`${yearlyPrices} kr`} copyable />
+          <CardItem label='Monthly price' value={`${monthlyPrices} kr`} />
+          <CardItem label='Yearly price' value={`${yearlyPrices} kr`} />
         </div>
       </div>
     ),
