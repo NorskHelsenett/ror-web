@@ -15,7 +15,7 @@ import { Button } from '../shadcn/button'
 import { toast } from 'sonner'
 import { ItemsLayouts, Layout, LayoutItem, WidgetItem } from '@/utils/layout-item'
 import { copyToClipboard } from '@/utils/copy-to-clipboard'
-import { Copy } from 'lucide-react'
+import { Copy, Pencil } from 'lucide-react'
 
 interface GridLayoutWrapperProps {
   preferenceKey: LayoutKey
@@ -48,6 +48,7 @@ export const GridLayoutWrapper = ({
   const gridRef = useRef<GridStack | null>(null)
   const layoutRef = useRef<Layout[] | null>(null)
   const [layout, setLayout] = useState<Layout[]>([])
+  const [editing, setEditing] = useState(false)
 
   const {
     layoutKey,
@@ -111,8 +112,8 @@ export const GridLayoutWrapper = ({
         minRow: 1,
         margin: 5,
         staticGrid: false,
-        disableDrag: false,
-        disableResize: false,
+        disableDrag: !editing,
+        disableResize: !editing,
       },
       container
     )
@@ -174,7 +175,24 @@ export const GridLayoutWrapper = ({
       grid.destroy(false)
       gridRef.current = null
     }
-  }, [layoutKey, currentBreakpoint, getCurrentLayouts, preferenceKey, standardLayouts, contentMap, onLayoutChange])
+  }, [
+    layoutKey,
+    currentBreakpoint,
+    getCurrentLayouts,
+    preferenceKey,
+    standardLayouts,
+    contentMap,
+    onLayoutChange,
+    editing,
+  ])
+
+  // Keep drag/resize in sync with edit mode without rebuilding the grid
+  useEffect(() => {
+    const grid = gridRef.current
+    if (!grid) return
+    grid.enableMove(editing)
+    grid.enableResize(editing)
+  }, [editing])
 
   useEffect(() => {
     handleResize()
@@ -184,30 +202,38 @@ export const GridLayoutWrapper = ({
 
   const LayoutButtons = () => (
     <div className='flex sm:flex-row flex-col gap-2 mb-3'>
-      <Button
-        onClick={() => {
-          const prefs = getCurrentLayouts()
-          const existing = prefs?.[preferenceKey]?.layouts ?? {}
-
-          const layoutMap = {
-            ...existing,
-            [currentBreakpoint]: layout.map((l) => ({
-              i: l.id,
-              x: l.x,
-              y: l.y,
-              w: l.w,
-              h: l.h,
-            })),
-          }
-
-          saveLayouts(layoutMap)
-          toast.info('Layout saved')
-        }}
-      >
-        Save layout
+      <Button onClick={() => setEditing((prev) => !prev)} aria-pressed={editing}>
+        <Pencil />
+        {editing ? 'Done editing' : 'Edit dashboard'}
       </Button>
-      <Button onClick={resetToSaved}>Reset to saved</Button>
-      <Button onClick={resetToDefault}>Reset to default</Button>
+      {editing && (
+        <>
+          <Button
+            onClick={() => {
+              const prefs = getCurrentLayouts()
+              const existing = prefs?.[preferenceKey]?.layouts ?? {}
+
+              const layoutMap = {
+                ...existing,
+                [currentBreakpoint]: layout.map((l) => ({
+                  i: l.id,
+                  x: l.x,
+                  y: l.y,
+                  w: l.w,
+                  h: l.h,
+                })),
+              }
+
+              saveLayouts(layoutMap)
+              toast.info('Layout saved')
+            }}
+          >
+            Save layout
+          </Button>
+          <Button onClick={resetToSaved}>Reset to saved</Button>
+          <Button onClick={resetToDefault}>Reset to default</Button>
+        </>
+      )}
       {copyItemTitle && (
         <Button
           onClick={() => {
