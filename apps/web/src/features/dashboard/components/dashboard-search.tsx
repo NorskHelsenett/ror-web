@@ -90,24 +90,15 @@ export function DashboardSearch({ onFavorite }: DashboardSearchProps) {
   }, [debouncedVmQuery, vmField, domain])
 
   const fuzzyClusterResults = useSearch(allClusters, debouncedClusterQuery, {
-    keys: [
-      'clusterName.fieldValue',
-      'datacenter.fieldValue',
-      'environment.fieldValue',
-      'provider.fieldValue',
-      {
-        name: 'gatewayIPs',
-        getFn: (cluster) => cluster.gatewayIPs?.fieldValue?.join(' ') ?? '',
-      },
-    ],
+    keys: ['clusterName.fieldValue', 'datacenter.fieldValue', 'environment.fieldValue', 'provider.fieldValue'],
     threshold: 0.3,
   })
   const clusterResults = useMemo(() => {
-    if (!isCompleteIpAddress(debouncedClusterQuery)) return fuzzyClusterResults
+    if (!isCompleteIpAddress(clusterQuery)) return fuzzyClusterResults
 
-    const exactIp = debouncedClusterQuery.trim()
+    const exactIp = clusterQuery.trim()
     return allClusters.filter((cluster) => cluster.gatewayIPs?.fieldValue?.some((ip: string) => ip === exactIp))
-  }, [allClusters, debouncedClusterQuery, fuzzyClusterResults])
+  }, [allClusters, clusterQuery, fuzzyClusterResults])
 
   const showClusterResults = domain === 'cluster' && debouncedClusterQuery.length > 0
   const showVmResults = domain === 'vms' && (debouncedVmQuery.length > 0 || loadingVms)
@@ -230,9 +221,13 @@ export function DashboardSearch({ onFavorite }: DashboardSearchProps) {
                           {name}
                         </button>
                         <p className='text-xs text-muted-foreground'>
-                          {[cluster.datacenter?.fieldValue, cluster.environment?.fieldValue]
+                          {[
+                            cluster.datacenter?.fieldValue,
+                            cluster.environment?.fieldValue,
+                            cluster.gatewayIPs?.fieldValue?.join('-'),
+                          ]
                             .filter(Boolean)
-                            .join(' · ')}
+                            .join(' • ')}
                         </p>
                       </div>
                       <FavoriteStar
