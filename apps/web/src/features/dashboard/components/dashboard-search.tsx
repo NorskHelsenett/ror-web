@@ -224,7 +224,7 @@ export function DashboardSearch({ onFavorite }: DashboardSearchProps) {
                           {[
                             cluster.datacenter?.fieldValue,
                             cluster.environment?.fieldValue,
-                            cluster.gatewayIPs?.fieldValue?.join('-'),
+                            cluster.gatewayIPs?.fieldValue?.join(' - '),
                           ]
                             .filter(Boolean)
                             .join(' • ')}
